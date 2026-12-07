@@ -1,14 +1,16 @@
 /* ─── Tokens ─────────────────────────────────────────────────────────────── */
 :root {
-  --glass-bg: rgba(16, 22, 33, 0.44);
-  --glass-bg-strong: rgba(14, 19, 29, 0.62);
+  --glass-bg-soft: rgba(16, 22, 33, 0.36);
+  --glass-bg: rgba(16, 22, 33, 0.56);
+  --glass-bg-strong: rgba(14, 19, 29, 0.73);
+  --glass-bg-floating: rgba(14, 19, 29, 0.85);
   --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.03));
   --glass-border: rgba(255, 255, 255, 0.13);
   --glass-hi: rgba(255, 255, 255, 0.2);
-  --glass-blur: blur(26px) saturate(1.6);
+  --glass-blur: blur(20px) saturate(1.15);
   --text: rgba(255, 255, 255, 0.97);
-  --text-2: rgba(255, 255, 255, 0.76);
-  --text-3: rgba(255, 255, 255, 0.52);
+  --text-2: rgba(255, 255, 255, 0.85);
+  --text-3: rgba(255, 255, 255, 0.65);
   --line: rgba(255, 255, 255, 0.1);
   --ink-shadow: 0 1px 2px rgba(6, 10, 18, 0.35);
   --accent: #ffcf7a;
@@ -20,6 +22,15 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg-soft: rgba(16, 22, 33, 0.68);
+    --glass-bg: rgba(16, 22, 33, 0.78);
+    --glass-bg-strong: rgba(14, 19, 29, 0.87);
+    --glass-bg-floating: rgba(14, 19, 29, 0.94);
+  }
 }
 
 .hud {
@@ -55,16 +66,42 @@
     transform 0.35s var(--ease);
 }
 
+.glass,
+.brand::before,
+.tool-hint,
+[data-tip]::after,
+.city-drop,
+:where(.topbar-actions, .live-card).glass::before {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 .glass {
   pointer-events: auto;
   background: var(--glass-sheen), var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow:
     var(--shadow),
     inset 0 1px 0 var(--glass-hi);
+}
+
+/* A separate filter layer lets the popover and city list sample the scene too. */
+:where(.topbar-actions, .live-card).glass {
+  position: relative;
+  z-index: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:where(.topbar-actions, .live-card).glass::before,
+.brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .glass svg text {
@@ -122,7 +159,7 @@ button {
   transform: translate(-50%, 4px);
   padding: 6px 10px;
   border-radius: 9px;
-  background: rgba(14, 18, 26, 0.9);
+  background: var(--glass-bg-floating);
   color: #fff;
   font-size: 12px;
   font-weight: 500;
@@ -168,11 +205,20 @@ kbd {
 }
 
 .brand {
+  position: relative;
+  z-index: 0;
   pointer-events: none;
   display: flex;
   align-items: center;
   gap: 10px;
   text-shadow: 0 2px 14px rgba(10, 20, 40, 0.35);
+}
+
+.brand::before {
+  inset: -3px -8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-sheen), var(--glass-bg-soft);
 }
 
 .logo {
@@ -824,21 +870,19 @@ kbd {
 }
 
 .tool-hint {
-  padding: 0 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--glass-bg-soft);
   color: #fff;
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  /* Thin dark outline (stroke painted under the fill) so it reads over white clouds too. */
-  -webkit-text-stroke: 2.5px rgba(14, 20, 32, 0.55);
-  paint-order: stroke fill;
-  text-shadow: 0 0 10px rgba(6, 10, 18, 0.35);
   white-space: nowrap;
   animation: fade-in 0.3s var(--ease);
 }
 
 .tool-hint-2 {
-  opacity: 0.65;
+  color: var(--text-2);
 }
 
 @keyframes pop-in {
@@ -1369,9 +1413,7 @@ kbd {
   padding: 4px;
   border-radius: 14px;
   border: 1px solid var(--glass-border);
-  background: rgba(16, 22, 33, 0.86);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--glass-bg-floating);
   box-shadow: var(--shadow);
   animation: pop-in 0.2s var(--ease);
 }
@@ -1558,8 +1600,7 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* Sits over the weather panel: keep it opaque enough that nothing reads through. */
-  background: var(--glass-sheen), rgba(16, 21, 31, 0.9);
+  background: var(--glass-sheen), var(--glass-bg-floating);
   animation: pop-in 0.2s var(--ease);
 }
 
@@ -1668,6 +1709,11 @@ kbd {
 
 .hud.is-mobile .brand {
   flex: none;
+}
+
+.hud.is-mobile .brand::before {
+  inset: -3px -1px;
+  border-radius: 11px;
 }
 
 .hud.is-mobile .topbar-right {
@@ -1894,7 +1940,7 @@ kbd {
   flex-direction: column;
   border-radius: var(--sheet-radius);
   /* Denser than desktop cards: the sheet covers the busy scene behind it. */
-  background: var(--glass-sheen), rgba(16, 22, 33, 0.8);
+  background: var(--glass-sheen), var(--glass-bg-strong);
   transition: none;
   z-index: 4;
 }
@@ -1943,6 +1989,10 @@ kbd {
   -webkit-backdrop-filter: none;
 }
 
+.m-sheet .live-card.glass::before {
+  content: none;
+}
+
 .m-sheet .weather-panel {
   max-height: none;
   width: auto;
@@ -1983,6 +2033,7 @@ kbd {
   position: static;
   margin-bottom: 6px;
   background: rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
