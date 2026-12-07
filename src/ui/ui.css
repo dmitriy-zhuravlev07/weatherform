@@ -1,0 +1,2173 @@
+/* ─── Tokens ─────────────────────────────────────────────────────────────── */
+:root {
+  --glass-bg: rgba(16, 22, 33, 0.44);
+  --glass-bg-strong: rgba(14, 19, 29, 0.62);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.03));
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-hi: rgba(255, 255, 255, 0.2);
+  --glass-blur: blur(26px) saturate(1.6);
+  --text: rgba(255, 255, 255, 0.97);
+  --text-2: rgba(255, 255, 255, 0.76);
+  --text-3: rgba(255, 255, 255, 0.52);
+  --line: rgba(255, 255, 255, 0.1);
+  --ink-shadow: 0 1px 2px rgba(6, 10, 18, 0.35);
+  --accent: #ffcf7a;
+  --accent-2: #8fd6ff;
+  --danger: #ff8a7a;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 18px 50px rgba(8, 12, 20, 0.28), 0 2px 8px rgba(8, 12, 20, 0.12);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font);
+  color: var(--text);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  text-shadow: var(--ink-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.35s var(--ease);
+}
+
+.hud.is-hidden > :not(.hud-peek) {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none !important;
+}
+
+/* Glass cards set pointer-events: auto on themselves, so switch off the whole subtree —
+   otherwise the invisible Hide button sits right over the Show button. */
+.hud.is-hidden > :not(.hud-peek) *,
+.hud.is-intro > * * {
+  pointer-events: none !important;
+}
+
+.hud > * {
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.35s var(--ease);
+}
+
+.glass {
+  pointer-events: auto;
+  background: var(--glass-sheen), var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-hi);
+}
+
+.glass svg text {
+  pointer-events: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text);
+  transition:
+    background 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn.is-on {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d2533;
+}
+
+/* Tooltip */
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(14, 18, 26, 0.9);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: pre;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  z-index: 10;
+}
+
+[data-tip]:hover::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[data-tip-pos='below']::after {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+
+kbd {
+  white-space: nowrap;
+  font: 500 11px var(--font);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-2);
+}
+
+/* ─── Top bar ────────────────────────────────────────────────────────────── */
+.topbar {
+  position: absolute;
+  z-index: 20;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.brand {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 0 2px 14px rgba(10, 20, 40, 0.35);
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  filter: drop-shadow(0 3px 10px rgba(10, 20, 40, 0.3));
+}
+
+.brand-name {
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 15px;
+}
+
+/* ─── Left column: seasons above time ────────────────────────────────────── */
+.left-stack {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  width: 286px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ─── Time panel ─────────────────────────────────────────────────────────── */
+.time-panel {
+  padding: 14px 16px 14px;
+}
+
+.time-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.play-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d2533;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+
+.play-btn:hover {
+  transform: scale(1.06);
+}
+
+.play-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.clock {
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  margin-left: auto;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+.sun-track {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0 8px;
+  cursor: grab;
+  touch-action: none;
+  overflow: visible;
+}
+
+.sun-track.is-drag {
+  cursor: grabbing;
+}
+
+.track-label {
+  font: 500 8.5px var(--font);
+  fill: rgba(255, 255, 255, 0.55);
+}
+
+.track-ghost text {
+  font: 600 8.5px var(--font);
+  fill: #fff;
+}
+
+.knob-arrows {
+  opacity: 0.55;
+  transition: opacity 0.2s var(--ease);
+}
+
+.sun-track:hover .knob-arrows,
+.sun-track.is-drag .knob-arrows {
+  opacity: 1;
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.speed .seg {
+  flex: none;
+}
+
+.speed-note {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* ─── Segmented control ──────────────────────────────────────────────────── */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.seg button {
+  flex: 1;
+  white-space: nowrap;
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.seg button:hover {
+  color: var(--text);
+}
+
+.seg button.is-on {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d2533;
+}
+
+/* ─── Season panel ───────────────────────────────────────────────────────── */
+.season-panel {
+  padding: 12px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.season-ring {
+  display: block;
+  width: 200px;
+  height: 200px;
+  touch-action: none;
+  cursor: grab;
+  overflow: visible;
+}
+
+.season-ring.is-drag {
+  cursor: grabbing;
+}
+
+.ring-month {
+  font: 600 7.5px var(--font);
+  fill: rgba(255, 255, 255, 0.5);
+}
+
+.ring-center {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.ring-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.ring-name {
+  font-family: var(--serif);
+  font-size: 27px;
+  line-height: 1.05;
+}
+
+.ring-meta {
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggle-track {
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.2);
+  position: relative;
+  transition: background 0.2s var(--ease);
+}
+
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s var(--ease);
+}
+
+.toggle.is-on .toggle-track {
+  background: var(--accent);
+}
+
+.toggle.is-on .toggle-track::after {
+  transform: translateX(12px);
+}
+
+/* ─── Weather panel ──────────────────────────────────────────────────────── */
+.right-stack {
+  position: absolute;
+  top: 72px;
+  right: 22px;
+  bottom: 22px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.weather-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wx-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 12px 16px;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wx-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.wx-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.wx-temp {
+  font-family: var(--serif);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.wx-cond {
+  font-weight: 500;
+}
+
+.wx-meta {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.wx-chev {
+  margin-left: -2px;
+  color: var(--text-2);
+  transition: transform 0.3s var(--ease);
+}
+
+.wx-chev svg {
+  width: 16px;
+  height: 16px;
+}
+
+.weather-panel.is-collapsed .wx-chev {
+  transform: rotate(-90deg);
+}
+
+.wx-body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 16px 12px;
+  scrollbar-width: none;
+  border-top: 1px solid var(--line);
+}
+
+.wx-body::-webkit-scrollbar {
+  display: none;
+}
+
+.weather-panel.is-collapsed .wx-body {
+  display: none;
+}
+
+.section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 12px 0 7px;
+}
+
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 4px 9px 4px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffcdc4;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.text-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.text-btn:hover {
+  background: rgba(255, 138, 122, 0.16);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.preset svg {
+  width: 20px;
+  height: 20px;
+}
+
+.preset:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.preset.is-on {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: transparent;
+  color: #1d2533;
+  text-shadow: none;
+}
+
+.clear-all {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 138, 122, 0.35);
+  background: rgba(255, 138, 122, 0.1);
+  color: #ffd3cc;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.clear-all:hover {
+  background: rgba(255, 138, 122, 0.22);
+}
+
+.clear-all svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ─── Slider ─────────────────────────────────────────────────────────────── */
+.slider {
+  padding: 5px 0;
+}
+
+.slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+
+.slider-label {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.slider-value {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-track {
+  position: relative;
+  height: 5px;
+  margin: 0 7px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.slider-track::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--fill, linear-gradient(90deg, rgba(255, 255, 255, 0.55), #fff));
+}
+
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(255, 255, 255, 0.12);
+  transition: transform 0.15s var(--ease);
+}
+
+.slider-track:hover .slider-thumb,
+.slider.is-drag .slider-thumb {
+  transform: scale(1.18);
+}
+
+.wind-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wind-row .slider {
+  flex: 1;
+}
+
+.dial {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* ─── Tool dock ──────────────────────────────────────────────────────────── */
+.dock-area {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud.is-hidden .dock-area {
+  transform: translate(-50%, 6px);
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 20px;
+}
+
+.tool {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.tool svg {
+  width: 21px;
+  height: 21px;
+}
+
+.tool span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.tool:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tool.is-on {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d2533;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.tool--danger:hover {
+  color: #ffd3cc;
+  background: rgba(255, 138, 122, 0.18);
+}
+
+.dock-sep {
+  width: 1px;
+  height: 30px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.tool-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 15px;
+  animation: pop-in 0.25s var(--ease);
+}
+
+.tool-options .seg {
+  min-width: 200px;
+}
+
+.tool-options .slider {
+  width: 150px;
+  padding: 0;
+}
+
+.tool-options .slider-top {
+  margin-bottom: 5px;
+}
+
+.tool-hint {
+  padding: 0 8px;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  /* Thin dark outline (stroke painted under the fill) so it reads over white clouds too. */
+  -webkit-text-stroke: 2.5px rgba(14, 20, 32, 0.55);
+  paint-order: stroke fill;
+  text-shadow: 0 0 10px rgba(6, 10, 18, 0.35);
+  white-space: nowrap;
+  animation: fade-in 0.3s var(--ease);
+}
+
+.tool-hint-2 {
+  opacity: 0.65;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* ─── Wind stroke overlay ────────────────────────────────────────────────── */
+.stroke-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stroke-overlay path,
+.stroke-overlay polyline {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 6px rgba(10, 20, 40, 0.35));
+}
+
+.stroke-overlay .glow {
+  stroke: rgba(143, 214, 255, 0.35);
+}
+
+/* ─── Help ───────────────────────────────────────────────────────────────── */
+.help-backdrop {
+  position: fixed;
+  inset: 0;
+  /* Above the top bar (20) and the view row, so nothing sits on the dialog. */
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(8, 12, 20, 0.45);
+  pointer-events: auto;
+  animation: fade-in 0.25s var(--ease);
+}
+
+.help {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, calc(100vw - 32px));
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--glass-sheen), var(--glass-bg-strong);
+}
+
+.help-close {
+  color: var(--text-2);
+}
+
+.help-close:hover {
+  color: var(--text);
+}
+
+.help h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+}
+
+.help h2 .logo {
+  width: 34px;
+  height: 34px;
+}
+
+.help p {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+}
+
+.help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+.help-row:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.help-row b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.hud-peek {
+  position: absolute;
+  z-index: 40;
+  top: 18px;
+  right: 22px;
+  pointer-events: auto;
+}
+
+
+
+/* Narrow windows: keep the dock clear of the left column. */
+@media (max-width: 1150px) {
+  .dock-area {
+    left: calc(330px + (100vw - 330px) / 2);
+  }
+}
+
+/* ─── Top bar: live pill + sound ─────────────────────────────────────────── */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 20px;
+  align-self: center;
+  margin: 0 3px;
+  background: var(--line);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  flex: none;
+}
+
+.live-dot.is-loading {
+  background: var(--accent);
+  animation: live-pulse 0.9s infinite;
+}
+
+.live-dot.is-off {
+  background: var(--accent);
+}
+
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(110, 231, 160, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(110, 231, 160, 0);
+  }
+}
+
+.sound {
+  display: flex;
+  align-items: center;
+}
+
+.vol {
+  width: 70px;
+  margin: 0 8px 0 2px;
+  height: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff var(--v), rgba(255, 255, 255, 0.2) var(--v));
+  cursor: pointer;
+  animation: fade-in 0.25s var(--ease);
+}
+
+.vol::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+
+.vol::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.live-chip {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(110, 231, 160, 0.2);
+  color: #c8f5da;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.speed-note.is-live {
+  color: #c8f5da;
+}
+
+.live-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  animation: pop-in 0.3s var(--ease);
+}
+
+.live-toast .text-btn {
+  margin: 0;
+}
+
+.text-btn--accent {
+  color: #c8f5da;
+}
+
+.text-btn--accent:hover {
+  background: rgba(110, 231, 160, 0.16);
+}
+
+/* ─── Live card (bottom right) ───────────────────────────────────────────── */
+.live-card {
+  flex: none;
+  margin-top: auto;
+  padding: 12px 14px 12px;
+  pointer-events: auto;
+}
+
+.live-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.live-badge .live-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.live-badge.is-on {
+  background: rgba(110, 231, 160, 0.16);
+  color: #c8f5da;
+}
+
+.live-card-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.live-card-text {
+  margin: 6px 0 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.live-card-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+
+.icon-btn--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--text-2);
+}
+
+.icon-btn--sm svg {
+  width: 15px;
+  height: 15px;
+}
+
+.icon-btn--sm:hover {
+  color: var(--text);
+}
+
+.live-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.live-now-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.live-now-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.live-now-text {
+  min-width: 0;
+}
+
+.live-place {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-detail {
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.live-temp {
+  margin-left: auto;
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.live-hours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.live-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.live-hour svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+}
+
+.live-hour b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-hour.is-now span {
+  color: #c8f5da;
+  font-weight: 600;
+}
+
+.live-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.live-source {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.live-source a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.live-recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.live-recent button {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.live-recent button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* City search */
+.city-search {
+  position: relative;
+}
+
+.city-search.is-compact {
+  margin-top: -2px;
+}
+
+.city-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.city-input-icon {
+  position: absolute;
+  left: 11px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+
+.city-input-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.city-input-icon .live-spinner {
+  position: static;
+}
+
+.city-input input {
+  width: 100%;
+  height: 40px;
+  padding: 0 40px 0 35px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  font: 500 13px var(--font);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.city-input input::placeholder {
+  color: var(--text-3);
+}
+
+.city-input input:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.city-locate {
+  position: absolute;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.city-locate:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.city-locate svg {
+  width: 16px;
+  height: 16px;
+}
+
+.city-drop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(16, 22, 33, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+  animation: pop-in 0.2s var(--ease);
+}
+
+.city-drop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* ~5 rows, then scroll */
+  max-height: 232px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.city-drop button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.city-drop button.is-active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.city-drop span {
+  font-weight: 500;
+}
+
+.city-drop small {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.city-drop-note {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.live-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.live-error {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 138, 122, 0.14);
+  color: #ffd3cc;
+  font-size: 12px;
+}
+
+/* Short screens: the weather panel scrolls quietly before the live card gets squeezed. */
+@media (max-height: 820px) {
+  .live-card .live-card-text {
+    display: none;
+  }
+}
+
+/* ─── Intro: interface stays out of the way during the fly-in, then eases in ─ */
+.hud.is-intro > * {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none !important;
+}
+
+.hud.is-intro > .dock-area {
+  transform: translate(-50%, 14px);
+}
+
+.hud.is-intro > .viewbar {
+  transform: translate(-50%, -8px);
+}
+
+.hud > .topbar {
+  transition-delay: 0.05s;
+}
+.hud > .viewbar {
+  transition-delay: 0.15s;
+}
+.hud > .left-stack {
+  transition-delay: 0.25s;
+}
+.hud > .right-stack {
+  transition-delay: 0.3s;
+}
+.hud > .dock-area {
+  transition-delay: 0.4s;
+}
+.hud > * {
+  transition-duration: 0.7s;
+}
+
+/* ─── View bar (camera bookmarks) ────────────────────────────────────────── */
+.viewbar {
+  position: absolute;
+  z-index: 19;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 15px;
+}
+
+.hud.is-hidden .viewbar {
+  transform: translate(-50%, 6px);
+}
+
+.viewbar button {
+  position: relative;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.viewbar button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.viewbar button.is-on {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d2533;
+  text-shadow: none;
+}
+
+.tour-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: live-pulse 2s infinite;
+}
+
+/* ─── Settings popover ───────────────────────────────────────────────────── */
+.settings {
+  position: relative;
+}
+
+.icon-btn.is-active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.settings-pop {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -4px;
+  width: 270px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Sits over the weather panel: keep it opaque enough that nothing reads through. */
+  background: var(--glass-sheen), rgba(16, 21, 31, 0.9);
+  animation: pop-in 0.2s var(--ease);
+}
+
+.settings-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.settings-hint {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.settings-pop .toggle {
+  padding: 2px 0;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+/* The view bar needs the top centre; on narrow windows drop it below the brand row. */
+@media (max-width: 1100px) {
+  .viewbar {
+    top: 70px;
+    left: 22px;
+    transform: none;
+  }
+  .hud.is-intro > .viewbar,
+  .hud.is-hidden .viewbar {
+    transform: translateY(-8px);
+  }
+}
+
+/* ─── Touch devices: no hover tooltips (they stick after a tap), no double-tap zoom on UI ─ */
+@media (hover: none) {
+  [data-tip]::after {
+    display: none;
+  }
+}
+
+.hud .glass,
+.hud button {
+  touch-action: manipulation;
+}
+
+/* ─── Phone layout ───────────────────────────────────────────────────────── */
+.hud.is-mobile {
+  --gutter: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --dock-h: 62px;
+  --tabs-h: 44px;
+}
+
+.hud.is-mobile .topbar {
+  top: calc(var(--gutter) + var(--safe-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  align-items: center;
+}
+
+.hud.is-mobile .brand-name {
+  display: none;
+}
+
+.hud.is-mobile .logo {
+  width: 34px;
+  height: 34px;
+}
+
+.hud.is-mobile .topbar-actions {
+  padding: 3px;
+  border-radius: 13px;
+}
+
+.hud.is-mobile .topbar-actions .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.hud.is-mobile .topbar-sep {
+  margin: 0 1px;
+}
+
+.hud.is-mobile .vol {
+  width: 54px;
+  margin: 0 6px 0 0;
+}
+
+/* Exit toast drops under the top bar, full width. */
+.hud.is-mobile .live-toast {
+  position: fixed;
+  top: calc(var(--safe-top) + 112px);
+  left: var(--gutter);
+  right: var(--gutter);
+  white-space: normal;
+  font-size: 12px;
+}
+
+/* Status chip next to the logo: part of the top bar's flex row, so it shrinks instead of overlapping. */
+.hud.is-mobile .topbar {
+  gap: 8px;
+}
+
+.hud.is-mobile .brand {
+  flex: none;
+}
+
+.hud.is-mobile .topbar-right {
+  margin-left: auto;
+  flex: none;
+}
+
+.hud.is-mobile .vol {
+  display: none;
+}
+
+.hud.is-mobile .hud-peek {
+  top: calc(var(--gutter) + var(--safe-top));
+  right: var(--gutter);
+}
+
+.m-status {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 9px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 21;
+}
+
+.m-status-icon svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.m-status-temp {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.m-status-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+}
+
+.m-status-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.m-status-live {
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #c8f5da;
+  font-size: 11px;
+}
+
+/* Camera views: a scrollable row under the top bar. */
+.hud.is-mobile .viewbar {
+  top: calc(var(--gutter) + var(--safe-top) + 50px);
+  left: var(--gutter);
+  right: var(--gutter);
+  transform: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hud.is-mobile .viewbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hud.is-mobile .viewbar button {
+  flex: 1 0 auto;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.hud.is-mobile.is-intro > .viewbar,
+.hud.is-mobile.is-hidden .viewbar {
+  transform: translateY(-8px);
+}
+
+/* Dock: full width at the bottom, scrolls sideways if it must. */
+.hud.is-mobile .dock-area {
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--gutter) + var(--safe-bottom));
+  transform: none;
+}
+
+.hud.is-mobile.is-intro > .dock-area,
+.hud.is-mobile.is-hidden .dock-area {
+  transform: translateY(14px);
+}
+
+.hud.is-mobile .dock {
+  width: 100%;
+  justify-content: space-between;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 5px;
+  border-radius: 18px;
+}
+
+.hud.is-mobile .dock::-webkit-scrollbar {
+  display: none;
+}
+
+.hud.is-mobile .tool {
+  flex: 1 0 40px;
+  width: auto;
+  min-width: 40px;
+  height: 50px;
+  border-radius: 12px;
+}
+
+.hud.is-mobile .tool svg {
+  width: 19px;
+  height: 19px;
+}
+
+.hud.is-mobile .tool span {
+  font-size: 9.5px;
+}
+
+.hud.is-mobile .dock-sep {
+  margin: 0 1px;
+}
+
+.hud.is-mobile .tool-hint {
+  display: none;
+}
+
+/* Tool options float above the panel tabs. */
+.hud.is-mobile .tool-options {
+  position: absolute;
+  bottom: calc(100% + var(--tabs-h) + 14px);
+  left: 0;
+  right: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+}
+
+.hud.is-mobile .tool-options .seg {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.hud.is-mobile .tool-options .slider {
+  flex: 1 1 140px;
+  width: auto;
+}
+
+/* Panel tabs just above the dock. */
+.m-tabs {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--gutter) + var(--safe-bottom) + var(--dock-h) + 8px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+}
+
+.hud.is-intro > .m-tabs,
+.hud.is-hidden > .m-tabs {
+  transform: translate(-50%, 14px);
+}
+
+.m-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 130px;
+}
+
+.m-tabs button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-tabs button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.m-tabs button.is-on {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d2533;
+  text-shadow: none;
+}
+
+/* Bottom sheet holding Weather / Time / Live. */
+.m-sheet {
+  --sheet-radius: 22px;
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--gutter) + var(--safe-bottom) + var(--dock-h) + var(--tabs-h) + 16px);
+  /* Top edge stays below the camera-view row so the grab handle is always reachable. */
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--dock-h) - var(--tabs-h) - 140px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sheet-radius);
+  /* Denser than desktop cards: the sheet covers the busy scene behind it. */
+  background: var(--glass-sheen), rgba(16, 22, 33, 0.8);
+  transition: none;
+  z-index: 4;
+}
+
+.hud.is-hidden > .m-sheet {
+  visibility: hidden;
+}
+
+.m-sheet .m-sheet-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.m-sheet-handle span {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.m-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 4px 10px;
+  scrollbar-width: none;
+}
+
+.m-sheet-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Panels inside the sheet lose their own glass card. */
+.m-sheet .glass {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.m-sheet .weather-panel {
+  max-height: none;
+  width: auto;
+}
+
+.m-sheet .wx-head {
+  pointer-events: none;
+}
+
+.m-sheet .wx-chev {
+  display: none;
+}
+
+.m-sheet .wx-body {
+  overflow: visible;
+}
+
+.m-sheet .presets {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.m-time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m-sheet .time-panel {
+  width: auto;
+}
+
+.m-sheet .live-card {
+  margin-top: 0;
+}
+
+/* In the scrolling sheet the city list sits in the flow instead of floating. */
+.m-sheet .city-drop {
+  position: static;
+  margin-bottom: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.hud.is-mobile .help-grid {
+  grid-template-columns: 1fr;
+}
+
+.hud.is-mobile .help-row:nth-last-child(2) {
+  border-bottom: 1px solid var(--line);
+}
+
+.hud.is-mobile .settings-pop {
+  right: -40px;
+  width: min(270px, calc(100vw - 24px));
+}
+
+/* An open sheet owns the space above the tabs. */
+.hud.is-mobile:has(.m-sheet) .tool-options {
+  display: none;
+}
+
+/* ─── Help: how-to section ───────────────────────────────────────────────── */
+.help h3 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.help .help-lead {
+  margin: 0 0 12px;
+}
+
+.help-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.help-tool {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.help-tool b {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.help-tool-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+.help-tool-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.hud.is-mobile .help-tools {
+  grid-template-columns: 1fr;
+}
+
+.m-sheet-handle span {
+  transition:
+    width 0.2s var(--ease),
+    background 0.2s var(--ease);
+}
+
+.m-sheet.is-dragging .m-sheet-handle span {
+  width: 56px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.m-sheet.is-dragging .m-sheet-body {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-sheet-handle span {
+    transition: none;
+  }
+}
+
+/* Only the body scrolls, so the header and the body share one glass background. */
+.help-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 14px 6px 24px;
+}
+
+.help-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.help-head h2 {
+  margin: 0;
+}
+
+.help-head .help-close {
+  flex: none;
+}
+
+.hud.is-mobile .help-backdrop {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+
+.hud.is-mobile .help {
+  width: 100%;
+}
+
+.hud.is-mobile .help-head {
+  padding: 14px 10px 8px 18px;
+}
+
+.hud.is-mobile .help-body {
+  padding: 0 18px 16px;
+}
+
+.hud.is-mobile .help h2 {
+  font-size: 26px;
+}
+
+/* Desktop: keep the help dialog clear of the top bar, view row and dock, and a bit more compact. */
+.hud:not(.is-mobile) .help-backdrop {
+  padding: 70px 24px 104px;
+}
+
+/* Tighter rhythm so the whole dialog fits a normal laptop screen without scrolling. */
+.hud:not(.is-mobile) .help h2 {
+  font-size: 28px;
+}
+
+.hud:not(.is-mobile) .help p {
+  margin-bottom: 8px;
+}
+
+.hud:not(.is-mobile) .help h3 {
+  margin: 12px 0 6px;
+}
+
+.hud:not(.is-mobile) .help .help-lead {
+  margin-bottom: 10px;
+}
+
+.hud:not(.is-mobile) .help-tools {
+  gap: 6px;
+}
+
+.hud:not(.is-mobile) .help-tool {
+  padding: 8px 12px;
+}
+
+.hud:not(.is-mobile) .help-row {
+  min-height: 32px;
+  padding: 4px 0;
+}
+
+/* Shorter laptop screens: the dialog is modal over the dimmed interface, so use the full height. */
+@media (max-height: 860px) {
+  .hud:not(.is-mobile) .help-backdrop {
+    padding: 20px 24px;
+  }
+}
