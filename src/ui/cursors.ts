@@ -49,7 +49,7 @@ export const CURSORS = {
     ),
     6,
     23,
-    'pointer',
+    'crosshair',
   ),
 } as const
 

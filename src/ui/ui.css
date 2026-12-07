@@ -1171,7 +1171,7 @@ kbd {
 }
 
 .live-card-text {
-  margin: 6px 0 10px;
+  margin: 6px 0 0;
   font-size: 12px;
   color: var(--text-2);
 }
@@ -1653,7 +1653,7 @@ kbd {
   --gutter: 10px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --dock-h: 62px;
+  --dock-h: 64px;
   --tabs-h: 44px;
 }
 
@@ -1784,8 +1784,6 @@ kbd {
   left: var(--gutter);
   right: var(--gutter);
   transform: none;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .hud.is-mobile .viewbar::-webkit-scrollbar {
@@ -1819,9 +1817,6 @@ kbd {
 
 .hud.is-mobile .dock {
   width: 100%;
-  justify-content: space-between;
-  overflow-x: auto;
-  scrollbar-width: none;
   padding: 5px;
   border-radius: 18px;
 }
@@ -1831,10 +1826,10 @@ kbd {
 }
 
 .hud.is-mobile .tool {
-  flex: 1 0 40px;
-  width: auto;
-  min-width: 40px;
-  height: 50px;
+  /* Roomier touch targets; the row scrolls sideways when they don't all fit. */
+  flex: 0 0 60px;
+  width: 60px;
+  height: 52px;
   border-radius: 12px;
 }
 
@@ -1985,8 +1980,10 @@ kbd {
   background: none;
   border: 0;
   box-shadow: none;
-  backdrop-filter: none;
+  /* Prefixed first: the minifier drops an unprefixed value that comes before its -webkit- twin,
+     which left nested panels blurred again (a dark card inside the sheet) on Android. */
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .m-sheet .live-card.glass::before {
@@ -2221,4 +2218,59 @@ kbd {
   .hud:not(.is-mobile) .help-backdrop {
     padding: 20px 24px;
   }
+}
+
+/* ─── Scroll rows with soft edge fades (phones) ──────────────────────────── */
+/* On desktop the inner scroller is transparent to layout, so tooltips aren't clipped. */
+.dock-scroll,
+.viewbar-scroll {
+  display: contents;
+}
+
+.hud.is-mobile .dock-scroll,
+.hud.is-mobile .viewbar-scroll {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hud.is-mobile .dock-scroll {
+  gap: 3px;
+}
+
+.hud.is-mobile .viewbar-scroll {
+  gap: 2px;
+}
+
+.hud.is-mobile .dock-scroll::-webkit-scrollbar,
+.hud.is-mobile .viewbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hud.is-mobile .edge-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%);
+}
+
+.edge-fade-y {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%);
+}
+
+.hud.is-mobile .dock-sep {
+  flex: none;
+}
+
+/* Live card: breathing room between the title row and the search box. */
+.live-card > .city-search {
+  margin-top: 12px;
+}
+
+.live-card > .city-search.is-compact {
+  margin-top: 4px;
 }

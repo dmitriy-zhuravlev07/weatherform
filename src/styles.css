@@ -55,3 +55,15 @@ canvas {
   font: inherit;
   cursor: pointer;
 }
+
+/* Touch: no blue tap flash or long-press selection/callout over the scene. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root,
+canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { type Tool, useWeather } from '../sim/weatherStore'
+import { useEdgeFade } from './useEdgeFade'
 import { Segmented, Slider } from './controls'
 import { Icons } from './icons'
 
@@ -56,6 +58,8 @@ function ToolOptions({ tool }: { tool: Tool }) {
 
 /** Bottom dock: tools with contextual options above and a short hint. */
 export function ToolDock() {
+  const scroller = useRef<HTMLDivElement>(null)
+  useEdgeFade(scroller, 'x', 28)
   const tool = useWeather((s) => s.tool)
   const windMode = useWeather((s) => s.options.windMode)
   const setTool = useWeather((s) => s.setTool)
@@ -72,6 +76,7 @@ export function ToolDock() {
     <div className="dock-area">
       <ToolOptions tool={tool} />
       <div className="dock glass" role="toolbar" aria-label="Weather tools">
+        <div className="dock-scroll edge-fade-x" ref={scroller}>
         {TOOLS.map((x) => (
           <button key={x.id} className={`tool ${tool === x.id ? 'is-on' : ''}`} onClick={() => setTool(x.id)} aria-pressed={tool === x.id} data-tip={`${x.label}  ${x.key}`}>
             {Icons[x.icon]}
@@ -83,6 +88,7 @@ export function ToolDock() {
           {Icons.reset}
           <span>Reset</span>
         </button>
+        </div>
       </div>
       <div className="tool-hint" key={tool + windMode}>
         {hint}

@@ -8,6 +8,7 @@ import { SeasonPanel } from './SeasonPanel'
 import { TimePanel } from './TimePanel'
 import type { Readout } from './useReadout'
 import { WeatherPanel } from './WeatherPanel'
+import { useEdgeFade } from './useEdgeFade'
 
 type Sheet = 'weather' | 'time' | 'live'
 
@@ -61,6 +62,9 @@ const ENTER_POSE = sheetPose(18, 0)
 
 function MobileSheet({ id, closing, children }: { id: Sheet; closing: boolean; children: ReactNode }) {
   const sheet = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  // Fade the content where it continues past the visible area, so scrolling is discoverable.
+  useEdgeFade(body, 'y', 28, [id])
   const animation = useRef<Animation | null>(null)
   const drag = useRef<{ pointer: number; y: number; offset: number; started: number; height: number; dy: number; moved: boolean } | null>(null)
   const { close, finishClose } = useSheet.getState()
@@ -166,7 +170,9 @@ function MobileSheet({ id, closing, children }: { id: Sheet; closing: boolean; c
       >
         <span />
       </button>
-      <div className="m-sheet-body">{children}</div>
+      <div className="m-sheet-body edge-fade-y" ref={body}>
+        {children}
+      </div>
     </div>
   )
 }

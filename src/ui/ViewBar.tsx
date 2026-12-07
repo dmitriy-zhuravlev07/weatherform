@@ -3,22 +3,27 @@ import { useDirector, VIEWS } from '../app/director'
 import { type QualityMode, useQuality } from '../app/quality'
 import { Segmented } from './controls'
 import { Icons } from './icons'
+import { useEdgeFade } from './useEdgeFade'
 
 const NAMES = Object.keys(VIEWS)
 
 /** Top-centre camera bookmarks: smooth flights to the island's best angles. */
 export function ViewBar() {
+  const scroller = useRef<HTMLDivElement>(null)
+  useEdgeFade(scroller, 'x', 24)
   const view = useDirector((s) => s.view)
   const touring = useDirector((s) => s.touring)
   const fly = useDirector((s) => s.fly)
   return (
     <div className="viewbar glass" role="toolbar" aria-label="Camera views">
+      <div className="viewbar-scroll edge-fade-x" ref={scroller}>
       {NAMES.map((n, i) => (
         <button key={n} className={view === n ? 'is-on' : ''} onClick={() => fly(n)} data-tip={`${VIEWS[n].label}  V`} data-tip-pos="below">
           {VIEWS[n].label}
           {i === 0 && touring && <span className="tour-dot" aria-label="Touring" />}
         </button>
       ))}
+      </div>
     </div>
   )
 }
