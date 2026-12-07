@@ -2,6 +2,8 @@
 
 Weatherform is an interactive 3D weather sandbox set on a floating island. Shape clouds, rain, fog and wind by hand, scrub through a day or a year, or sync the island with the current weather in a real city.
 
+[Open the live demo](https://weatherform.dzlabs.workers.dev)
+
 ![Weatherform in daylight, with a mountain village, lake and waterfall surrounded by weather controls](docs/weatherform-preview.jpg)
 
 ## Features
