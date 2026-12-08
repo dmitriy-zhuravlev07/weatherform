@@ -1,0 +1,14 @@
+{
+  "name": "Weatherform",
+  "short_name": "Weatherform",
+  "description": "An interactive 3D weather sandbox on a floating island.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#dfe8f1",
+  "theme_color": "#cfdcea",
+  "icons": [
+    { "src": "./favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
