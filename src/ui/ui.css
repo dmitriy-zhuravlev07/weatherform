@@ -1826,9 +1826,10 @@ kbd {
 }
 
 .hud.is-mobile .tool {
-  /* Roomier touch targets; the row scrolls sideways when they don't all fit. */
-  flex: 0 0 60px;
-  width: 60px;
+  /* Sized so about 4.5 buttons fit: the half one peeking at the edge says the row scrolls.
+     On wide screens the clamp stops growing and everything fits without scrolling. */
+  flex: 0 0 clamp(60px, calc((100% - 12px) / 4.5), 78px);
+  width: auto;
   height: 52px;
   border-radius: 12px;
 }
@@ -2253,8 +2254,10 @@ kbd {
 }
 
 .hud.is-mobile .edge-fade-x {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent 100%);
+  /* Fade to a faint ghost, not to nothing, so the peeking button stays visible. */
+  --fade-floor: rgba(0, 0, 0, 0.22);
+  -webkit-mask-image: linear-gradient(to right, var(--fade-floor) 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), var(--fade-floor) 100%);
+  mask-image: linear-gradient(to right, var(--fade-floor) 0, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), var(--fade-floor) 100%);
 }
 
 .edge-fade-y {
