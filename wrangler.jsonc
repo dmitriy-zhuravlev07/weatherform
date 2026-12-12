@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets config for the live demo.
+{
+  "name": "weatherform",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // The app is a single page with no client-side routes, so unknown paths should be a real 404
+    // (status 404 + dist/404.html) instead of silently serving the app.
+    "not_found_handling": "404-page"
+  }
+}

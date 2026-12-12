@@ -1,5 +1,7 @@
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { extname, join, resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -43,10 +45,43 @@ function soundPrepSaver(): Plugin {
   }
 }
 
+/**
+ * Dev and preview: unknown page URLs get 404.html with a 404 status, like the live site
+ * (Cloudflare "404-page" handling), instead of Vite's SPA fallback to the app.
+ */
+function notFoundPage(): Plugin {
+  const handler = (roots: string[], page: string) => (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    const accept = req.headers.accept ?? ''
+    let path = new URL(req.url ?? '/', 'http://x').pathname
+    try {
+      path = decodeURIComponent(path)
+    } catch {
+      // Malformed escape: check the raw path.
+    }
+    const isPage = req.method === 'GET' && accept.includes('text/html') && (!extname(path) || extname(path) === '.html')
+    const internal = path === '/' || path.startsWith('/@') || path.startsWith('/__') || path.startsWith('/src/') || path.startsWith('/node_modules/')
+    if (!isPage || internal || roots.some((r) => existsSync(join(r, path)) || existsSync(join(r, path, 'index.html')))) return next()
+    readFile(page)
+      .then((html) => res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(html))
+      .catch(() => next())
+  }
+  return {
+    name: 'wf-not-found-page',
+    configureServer(server) {
+      const { root, publicDir } = server.config
+      server.middlewares.use(handler([root, publicDir], join(publicDir, '404.html')))
+    },
+    configurePreviewServer(server) {
+      const out = resolve(server.config.root, server.config.build.outDir)
+      server.middlewares.use(handler([out], join(out, '404.html')))
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   // Relative base: the build works from any folder or sub-path of a static host.
   base: './',
-  plugins: [react(), mode === 'sound-prep' && soundPrepSaver()],
+  plugins: [react(), notFoundPage(), mode === 'sound-prep' && soundPrepSaver()],
   assetsInclude: ['**/*.glsl'],
   // One self-contained bundle (three + R3F + app, ~580 kB gzipped) is fine for a single-page piece.
   build: { chunkSizeWarningLimit: 2000 },
