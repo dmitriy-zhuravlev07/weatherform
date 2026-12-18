@@ -86,3 +86,9 @@ The ambient soundscape combines synthesized audio with these [Freesound](https:/
 | Wind | [TRP #575245](https://freesound.org/people/TRP/sounds/575245/) |
 
 The processed loops are included in `public/sounds/`. To regenerate them from the raw recordings in `sounds-src/`, stop the regular dev server, run `npm run prep:sounds` and open [the local sound tool](http://127.0.0.1:5173/tools/sounds.html).
+
+## Copyright
+
+Copyright © 2026 Dmytro Zhuravlov. All rights reserved.
+
+Third-party dependencies, weather data, and audio recordings are subject to their respective licenses.
