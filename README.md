@@ -91,4 +91,6 @@ The processed loops are included in `public/sounds/`. To regenerate them from th
 
 Copyright © 2026 Dmytro Zhuravlov. All rights reserved.
 
+See [LICENSE](LICENSE) for the terms that apply to the original project materials.
+
 Third-party dependencies, weather data, and audio recordings are subject to their respective licenses.
