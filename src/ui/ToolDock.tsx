@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { type Tool, useWeather } from '../sim/weatherStore'
-import { useDirector } from '../app/director'
-import { useEdgeFade, useScrollNudge } from './useEdgeFade'
+import { useEdgeFade } from './useEdgeFade'
 import { Segmented, Slider } from './controls'
 import { Icons } from './icons'
 
@@ -61,8 +60,6 @@ function ToolOptions({ tool }: { tool: Tool }) {
 export function ToolDock() {
   const scroller = useRef<HTMLDivElement>(null)
   useEdgeFade(scroller, 'x', 36)
-  const ready = useDirector((s) => s.phase === 'ready')
-  useScrollNudge(scroller, 'dock', ready)
   const tool = useWeather((s) => s.tool)
   const windMode = useWeather((s) => s.options.windMode)
   const setTool = useWeather((s) => s.setTool)
