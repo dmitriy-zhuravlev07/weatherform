@@ -811,9 +811,11 @@ kbd {
 /* ─── Tool dock ──────────────────────────────────────────────────────────── */
 .dock-area {
   position: absolute;
-  left: 50%;
+  /* Full width instead of a -50% shift: the hint below changes width with every tool,
+     and a shifted box would nudge the dock by a fraction of a pixel each time. */
+  left: 0;
+  right: 0;
   bottom: 14px;
-  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -821,7 +823,7 @@ kbd {
 }
 
 .hud.is-hidden .dock-area {
-  transform: translate(-50%, 6px);
+  transform: translateY(6px);
 }
 
 .dock {
@@ -847,8 +849,8 @@ kbd {
   cursor: pointer;
   transition:
     background 0.2s var(--ease),
-    color 0.2s var(--ease),
-    transform 0.2s var(--ease);
+    box-shadow 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
 
 .tool svg {
@@ -862,9 +864,16 @@ kbd {
   letter-spacing: 0.02em;
 }
 
-.tool:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.1);
+/* Hover only where there is a pointer: on touch it would stick after a tap. */
+@media (hover: hover) {
+  .tool:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .tool--danger:hover {
+    color: #ffd3cc;
+    background: rgba(255, 138, 122, 0.18);
+  }
 }
 
 .tool.is-on {
@@ -874,15 +883,11 @@ kbd {
   color: var(--text);
 }
 
-.tool--danger:hover {
-  color: #ffd3cc;
-  background: rgba(255, 138, 122, 0.18);
-}
-
 .dock-sep {
   width: 1px;
   height: 30px;
-  margin: 0 4px;
+  /* 3 + 1 + 4 keeps the dock an even width, so it centres on whole pixels. */
+  margin: 0 4px 0 3px;
   background: var(--line);
 }
 
@@ -917,6 +922,10 @@ kbd {
   font-weight: 400;
   letter-spacing: 0.01em;
   white-space: nowrap;
+}
+
+.tool-hint-text {
+  display: inline-block;
   animation: fade-in 0.3s var(--ease);
 }
 
@@ -1050,7 +1059,7 @@ kbd {
 /* Narrow windows: keep the dock clear of the left column. */
 @media (max-width: 1150px) {
   .dock-area {
-    left: calc(330px + (100vw - 330px) / 2);
+    left: 330px;
   }
 }
 
@@ -1531,7 +1540,7 @@ kbd {
 }
 
 .hud.is-intro > .dock-area {
-  transform: translate(-50%, 14px);
+  transform: translateY(14px);
 }
 
 .hud.is-intro > .viewbar {
@@ -2393,4 +2402,9 @@ kbd {
 .hud :is(button, a, input, [tabindex]):focus-visible {
   outline: 2px solid rgb(var(--glow));
   outline-offset: 2px;
+}
+
+/* These rows scroll on phones and would clip an outer ring. */
+.hud :is(.dock, .viewbar) button:focus-visible {
+  outline-offset: -2px;
 }

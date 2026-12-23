@@ -90,9 +90,11 @@ export function ToolDock() {
         </button>
         </div>
       </div>
-      <div className="tool-hint" key={tool + windMode}>
-        {hint}
-        {tool !== 'orbit' && <span className="tool-hint-2"> · right/wheel-drag rotates</span>}
+      <div className="tool-hint">
+        <span className="tool-hint-text" key={tool + windMode}>
+          {hint}
+          {tool !== 'orbit' && <span className="tool-hint-2"> · right/wheel-drag rotates</span>}
+        </span>
       </div>
     </div>
   )

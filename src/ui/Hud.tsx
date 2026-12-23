@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { useAudio } from '../audio/store'
 import { useDirector } from '../app/director'
 import { nextView, SettingsButton, ViewBar } from './ViewBar'
@@ -137,7 +137,7 @@ export function Hud() {
   }, [])
 
   return (
-    <div className={`hud ${hidden ? 'is-hidden' : ''} ${intro ? 'is-intro' : ''} ${mobile ? 'is-mobile' : ''}`}>
+    <div onClick={releaseFocus} className={`hud ${hidden ? 'is-hidden' : ''} ${intro ? 'is-intro' : ''} ${mobile ? 'is-mobile' : ''}`}>
       <div className="topbar">
         <div className="brand">
           <Logo />
@@ -243,6 +243,12 @@ function Logo() {
       <path d="M17 34.5h6" stroke="#bfe6ff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
     </svg>
   )
+}
+
+/** After a mouse or touch click, let go of the button: otherwise the next shortcut key lights up its focus ring. */
+function releaseFocus(e: MouseEvent) {
+  // detail is 0 when the click came from the keyboard; that focus must stay.
+  if (e.detail > 0 && e.target instanceof Element) e.target.closest('button')?.blur()
 }
 
 function toggleFullscreen() {
