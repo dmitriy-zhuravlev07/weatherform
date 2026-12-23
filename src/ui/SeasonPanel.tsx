@@ -44,8 +44,8 @@ function colorAt(day: number) {
   return KEYS[0][1]
 }
 
-/** Season ring: drag the knob around the year; center shows season, date and temperature. */
-export function SeasonPanel({ temperature }: { temperature: number }) {
+/** Season ring: drag the knob around the year; center shows season and date. */
+export function SeasonPanel() {
   const day = useSim((s) => s.dayOfYear)
   const auto = useSim((s) => s.seasonAuto)
   const { setDayOfYear, setSeasonAuto } = useSim.getState()
@@ -93,7 +93,9 @@ export function SeasonPanel({ temperature }: { temperature: number }) {
           // The part of the year around "now" glows brighter.
           let dd = Math.abs(s.mid - day)
           dd = Math.min(dd, 365 - dd)
-          return <path key={i} d={s.d} fill="none" stroke={s.color} strokeOpacity={0.34 + 0.62 * Math.exp(-(dd * dd) / 1200)} strokeWidth="12" />
+          // Mixed with the glass instead of made transparent: overlapping see-through segments show as stripes.
+          const share = Math.round(42 + 54 * Math.exp(-(dd * dd) / 1200))
+          return <path key={i} d={s.d} fill="none" style={{ stroke: `color-mix(in srgb, ${s.color} ${share}%, rgb(var(--tint)))` }} strokeWidth="12" />
         })}
         {MONTH_START.map((d, i) => {
           const [x0, y0] = pt(d, R + 10)
@@ -116,7 +118,7 @@ export function SeasonPanel({ temperature }: { temperature: number }) {
             </span>
             <span className="ring-name">{name}</span>
             <span className="ring-meta">
-              {formatDate(day)} · {Math.round(temperature)}°
+              {formatDate(day)}
             </span>
           </div>
         </foreignObject>

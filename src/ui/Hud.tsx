@@ -9,6 +9,7 @@ import { focusLiveSearch, LiveCard, LiveExitToast } from './LivePanel'
 import { SeasonPanel } from './SeasonPanel'
 import { TimePanel } from './TimePanel'
 import { StrokeOverlay, TOOLS, ToolDock } from './ToolDock'
+import { useGlassTint } from './useGlassTint'
 import { useReadout } from './useReadout'
 import { WeatherPanel } from './WeatherPanel'
 import { MobileSheets, MobileStatus } from './MobileSheets'
@@ -101,6 +102,7 @@ export function Hud() {
   const [hidden, setHidden] = useState(false)
   const [help, setHelp] = useState(false)
   const readout = useReadout()
+  useGlassTint()
   const intro = useDirector((s) => s.phase !== 'ready')
   const mobile = useIsMobile()
 
@@ -174,7 +176,7 @@ export function Hud() {
             <LiveCard />
           </div>
           <div className="left-stack">
-            <SeasonPanel temperature={readout.temperature} />
+            <SeasonPanel />
             <TimePanel />
           </div>
         </>

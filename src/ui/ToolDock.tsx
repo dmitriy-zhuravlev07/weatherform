@@ -68,7 +68,7 @@ export function ToolDock() {
   const hint =
     tool === 'wind'
       ? windMode === 'path'
-        ? 'Hold and move — the wind follows your cursor · Shift for a straight gust'
+        ? 'Hold and move, the wind follows your cursor · Shift for a straight gust'
         : 'Drag an arrow — longer means stronger · click for a quick puff'
       : t.hint
 

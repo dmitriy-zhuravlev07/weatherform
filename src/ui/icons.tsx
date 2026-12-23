@@ -2,7 +2,54 @@ import type { ReactElement } from 'react'
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
-/** Minimal stroke icons (24×24). */
+const LINE = { ...S, strokeWidth: 2.3 } as const
+
+/* Weather icons are filled and slightly uneven; colours come from the --i-* variables in ui.css.
+   The i-* classes are hooks for the small hover animations there. */
+function CloudShape({ fill }: { fill: string }) {
+  return <path d="M6.8 18.3c-2.5 0-4.4-1.7-4.4-4 0-2 1.4-3.6 3.4-3.9C6.3 7.3 8.8 5.2 11.7 5.2c2.6 0 4.7 1.5 5.7 3.8 2.5.1 4.4 2.1 4.4 4.5 0 2.7-2.1 4.8-4.8 4.8Z" fill={fill} />
+}
+
+function Cloud({ up = false, fill = 'var(--i-cloud)' }: { up?: boolean; fill?: string }) {
+  return (
+    <g className="i-part i-cloud">
+      <g transform={up ? 'translate(1.2 -2.6) scale(0.9)' : undefined}>
+        <CloudShape fill={fill} />
+      </g>
+    </g>
+  )
+}
+
+function Drops() {
+  return (
+    <g className="i-part i-drops">
+      <path {...LINE} stroke="var(--i-rain)" d="m8 17-.9 2.3M12.5 17.5l-1.3 3.7M16.7 16.9l-.8 2.1" />
+    </g>
+  )
+}
+
+function Sun({ fill = 'var(--i-sun)' }: { fill?: string }) {
+  return (
+    <>
+      <circle cx="12" cy="12" r="4.7" fill={fill} />
+      <g className="i-part i-rays">
+        <path {...S} strokeWidth={2.1} stroke={fill} d="M12.1 2.3v2.1M12 19.5v2.2M2.3 11.9h2.2M19.5 12.1h2.2M5.2 5l1.5 1.6M17.3 17.4l1.5 1.4M5.1 18.9l1.6-1.5M17.4 6.7l1.4-1.6" />
+      </g>
+    </>
+  )
+}
+
+function Gust() {
+  return (
+    <g className="i-part i-gust" {...LINE} stroke="var(--i-wind)">
+      <path d="M2.8 9.2c4 .3 7.8-.1 11.6 0a2.9 2.9 0 1 0-2.8-3.7" />
+      <path d="M4.6 13.7c4.8-.2 9.3.1 13.9 0a2.9 2.9 0 1 1-2.7 3.8" />
+      <path d="M2.9 18.2c2.5-.2 4.7 0 6.9-.1" />
+    </g>
+  )
+}
+
+/** 24×24 icons: filled ones for weather, quiet strokes for the interface. */
 export const Icons: Record<string, ReactElement> = {
   orbit: (
     <svg viewBox="0 0 24 24" {...S}>
@@ -13,74 +60,84 @@ export const Icons: Record<string, ReactElement> = {
     </svg>
   ),
   cloud: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18Z" />
+    <svg viewBox="0 0 24 24">
+      <Cloud />
     </svg>
   ),
   rain: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M7 14h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 6.5 3.75 3.75 0 0 0 7 14Z" />
-      <path d="M8.5 17l-1 2.5M12.5 17l-1 2.5M16.5 17l-1 2.5" />
+    <svg viewBox="0 0 24 24">
+      <Cloud up />
+      <Drops />
     </svg>
   ),
   lightning: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M13.5 2.5 6 13h5l-1.5 8.5L18 10.5h-5l.5-8Z" />
+    <svg viewBox="0 0 24 24">
+      <path className="i-part i-bolt" d="M14.2 2.2c.5-.6 1.3-.1 1.1.6l-1.7 6.4 4.3.4c.7.1 1 .8.5 1.4L9.9 21.6c-.5.6-1.4.2-1.2-.6l1.6-6.9-4.1-.5c-.7-.1-1-.9-.5-1.4Z" fill="var(--i-bolt)" />
     </svg>
   ),
   wind: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M3 9h11.5a2.75 2.75 0 1 0-2.6-3.6" />
-      <path d="M3 13.5h15.5a2.75 2.75 0 1 1-2.6 3.6" />
-      <path d="M3 18h7" opacity=".6" />
+    <svg viewBox="0 0 24 24">
+      <Gust />
     </svg>
   ),
   fogTool: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M5 10.5a4 4 0 0 1 7.6-1.7A3.2 3.2 0 0 1 18.5 11" />
-      <path d="M3.5 14.5h15M6 18h13" />
+    <svg viewBox="0 0 24 24">
+      <g transform="translate(0 -2.6)">
+        <Cloud />
+      </g>
+      <path {...LINE} stroke="var(--i-cloud-back)" d="M4.2 18.4h13.4M8 21.6h11.6" />
     </svg>
   ),
   clear: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M7 16h9a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 8.5 3.75 3.75 0 0 0 7 16Z" opacity=".55" />
-      <path d="m4 4 16 16" />
+    <svg viewBox="0 0 24 24">
+      <g opacity="0.75">
+        <Cloud />
+      </g>
+      <path {...S} strokeWidth={2.2} d="M4.6 4.2 19.8 20.4" />
     </svg>
   ),
   sun: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    <svg viewBox="0 0 24 24">
+      <Sun />
     </svg>
   ),
   cloudy: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M9 9.2A4 4 0 0 1 16.4 8" opacity=".6" />
-      <path d="M6.5 19h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.5 10.5 4.25 4.25 0 0 0 6.5 19Z" />
+    <svg viewBox="0 0 24 24">
+      <g transform="translate(8.6 0.6) scale(0.62)">
+        <CloudShape fill="var(--i-cloud-back)" />
+      </g>
+      <g transform="translate(-0.6 3.4) scale(0.92)">
+        <Cloud />
+      </g>
     </svg>
   ),
   storm: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M7 13h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.5 5.5 3.75 3.75 0 0 0 7 13Z" />
-      <path d="m12.5 14.5-2.5 4h3l-1.5 3.5" />
+    <svg viewBox="0 0 24 24">
+      <Cloud up fill="var(--i-storm)" />
+      <path className="i-part i-bolt" d="M12.6 12.2 8.7 17c-.3.4-.1.8.4.8l2.2.1-.9 3.8c-.1.6.5.8.9.4l4.4-5.3c.3-.4.1-.8-.4-.9l-2.3-.2 1.1-3.1c.2-.7-.9-1.1-1.5-.4Z" fill="var(--i-bolt)" />
     </svg>
   ),
   snow: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
-      <path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2" />
+    <svg viewBox="0 0 24 24">
+      <g className="i-part i-flakes" {...S} stroke="var(--i-snow)" strokeWidth={1.9}>
+        <path d="M12.1 2.8v18.3M4.3 7.3l15.6 9.2M4.1 16.7l15.7-9.4" />
+        <path d="m9.6 4.6 2.5 2.2 2.4-2.3M9.7 19.6l2.4-2.3 2.5 2.1M4.2 10.6l3.2-.9-.7-3.3M20 13.4l-3.3.8.7 3.4" strokeWidth={1.5} />
+      </g>
     </svg>
   ),
   fog: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M4 9h13M7 13h13M4 17h11" />
-      <path d="M8 5.5h8" opacity=".6" />
+    <svg viewBox="0 0 24 24">
+      <g className="i-part i-gust" {...LINE} stroke="var(--i-fog)">
+        <path d="M8.2 5.6h8.4M3.8 10h13.4M6.9 14.4h13.2M4.6 18.8h9.8" />
+      </g>
     </svg>
   ),
   heat: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <circle cx="12" cy="9" r="3.5" />
-      <path d="M5 17c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0 2.3-1 3.5 0 2.3 1 3.5 0M5 20.5c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0 2.3-1 3.5 0 2.3 1 3.5 0" />
+    <svg viewBox="0 0 24 24">
+      <g transform="translate(0 -2.8)">
+        <Sun fill="var(--i-heat)" />
+      </g>
+      <path {...LINE} stroke="var(--i-sun)" d="M4.4 21c1.4-1.3 2.6-1.3 3.9-.1s2.5 1.2 3.8 0 2.5-1.2 3.8 0 2.4 1.1 3.7-.1" />
     </svg>
   ),
   play: (
@@ -117,28 +174,24 @@ export const Icons: Record<string, ReactElement> = {
       <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
     </svg>
   ),
-  broom: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M14.5 3.5 10 12" />
-      <path d="M7.2 11.2 13 13.8c.9.4 1.3 1.5.8 2.4L12 20H4.5l1.4-7.3a1.6 1.6 0 0 1 1.3-1.5Z" />
-      <path d="M8 20l1-3.5M11 20l.4-2" />
-    </svg>
-  ),
   chevron: (
     <svg viewBox="0 0 24 24" {...S}>
       <path d="m6 9 6 6 6-6" />
     </svg>
   ),
   moon: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+    <svg viewBox="0 0 24 24">
+      <path d="M19.9 15.1c.5-.2 1 .3.8.8A9.3 9.3 0 1 1 9.3 3.4c.6-.2 1 .4.7.9a7.6 7.6 0 0 0 9.9 10.8Z" fill="var(--i-moon)" />
     </svg>
   ),
   partly: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <circle cx="9" cy="8.5" r="3.2" />
-      <path d="M9 2.5v1.2M3 8.5h1.2M4.8 4.3l.9.9M13.2 4.3l-.9.9" />
-      <path d="M8.5 19h9a3.5 3.5 0 0 0 .4-6.97A4.6 4.6 0 0 0 9.6 12.5 3.3 3.3 0 0 0 8.5 19Z" />
+    <svg viewBox="0 0 24 24">
+      <g transform="translate(-2.4 -3) scale(0.9)">
+        <Sun />
+      </g>
+      <g transform="translate(3.4 5.4) scale(0.8)">
+        <Cloud />
+      </g>
     </svg>
   ),
   close: (
@@ -147,15 +200,22 @@ export const Icons: Record<string, ReactElement> = {
     </svg>
   ),
   leaf: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <path d="M5 19c0-8 5-13 14-14-.5 9-5.5 14-13 14" />
-      <path d="M5 19c3-4 6-7 9.5-9.5" />
+    <svg viewBox="0 0 24 24">
+      <path d="M5.6 18.2C3.4 10.4 9.2 4 19.4 4.2c.5 0 .8.4.8.9-.2 9.6-6.3 15.4-13 13.6Z" fill="currentColor" />
+      <path {...S} strokeWidth={1.5} stroke="rgb(var(--tint))" d="M8.4 16c2-2.9 4.2-4.9 7-6.7" />
+      <path {...S} d="M4 20.6c.5-1 1.1-1.9 1.8-2.7" />
     </svg>
   ),
   blossom: (
-    <svg viewBox="0 0 24 24" {...S}>
-      <circle cx="12" cy="12" r="2" />
-      <path d="M12 10c-2.5-1-2.5-5 0-6 2.5 1 2.5 5 0 6ZM14 12c1-2.5 5-2.5 6 0-1 2.5-5 2.5-6 0ZM12 14c2.5 1 2.5 5 0 6-2.5-1-2.5-5 0-6ZM10 12c-1 2.5-5 2.5-6 0 1-2.5 5-2.5 6 0Z" />
+    <svg viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <ellipse cx="12" cy="6.6" rx="3.1" ry="3.9" />
+        <ellipse cx="12" cy="6.5" rx="3.2" ry="3.8" transform="rotate(72 12 12)" />
+        <ellipse cx="12" cy="6.6" rx="3" ry="4" transform="rotate(144 12 12)" />
+        <ellipse cx="12" cy="6.4" rx="3.2" ry="3.9" transform="rotate(216 12 12)" />
+        <ellipse cx="12" cy="6.6" rx="3.1" ry="3.8" transform="rotate(288 12 12)" />
+      </g>
+      <circle cx="12" cy="12" r="2.3" fill="var(--i-sun)" />
     </svg>
   ),
   reset: (

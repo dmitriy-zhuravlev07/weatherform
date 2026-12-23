@@ -211,7 +211,7 @@ export function MobileSheets({ readout }: { readout: Readout }) {
           {open === 'time' && (
             <div className="m-time">
               <TimePanel />
-              <SeasonPanel temperature={readout.temperature} />
+              <SeasonPanel />
             </div>
           )}
           {open === 'live' && <LiveCard />}

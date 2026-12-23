@@ -78,7 +78,7 @@ export function Slider({ label, value, min, max, step = 0.01, format, onChange, 
 }
 
 /** Compass dial for wind direction (degrees, 0 = east, clockwise on screen = toward +Z/south). */
-export function Dial({ value, onChange, label }: { value: number; onChange: (deg: number) => void; label: string }) {
+export function Dial({ value, onChange, label, gust = 0 }: { value: number; onChange: (deg: number) => void; label: string; /** 0..1, how much the needle shivers on hover. */ gust?: number }) {
   const ref = useRef<SVGSVGElement>(null)
   const { onPointerDown } = useDrag((e) => {
     const r = ref.current!.getBoundingClientRect()
@@ -91,12 +91,13 @@ export function Dial({ value, onChange, label }: { value: number; onChange: (deg
   return (
     <svg ref={ref} className="dial" viewBox="0 0 44 44" onPointerDown={onPointerDown} role="slider" aria-label={label} aria-valuenow={Math.round(value)}>
       <circle cx="22" cy="22" r="20" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" />
-      {[0, 90, 180, 270].map((d) => (
+      {[0, 90, 180].map((d) => (
         <circle key={d} cx={22 + Math.cos((d * Math.PI) / 180) * 17} cy={22 + Math.sin((d * Math.PI) / 180) * 17} r="1.2" fill="rgba(255,255,255,0.45)" />
       ))}
-      <text x="22" y="9.5" textAnchor="middle" fontSize="6.5" fill="rgba(255,255,255,0.55)" fontFamily="Inter">
+      <text x="22" y="11" textAnchor="middle" fontSize="8" fontWeight="500" fill="rgba(255,255,255,0.75)">
         N
       </text>
+      <g className="dial-needle" style={{ transformOrigin: '22px 22px', ['--shiver' as string]: `${2 + gust * 14}deg` }}>
       <line x1={22 - (x - 22) * 0.6} y1={22 - (y - 22) * 0.6} x2={x} y2={y} stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
       <path
         d={`M ${x} ${y} L ${x - Math.cos(a - 0.5) * 6} ${y - Math.sin(a - 0.5) * 6} M ${x} ${y} L ${x - Math.cos(a + 0.5) * 6} ${y - Math.sin(a + 0.5) * 6}`}
@@ -104,6 +105,7 @@ export function Dial({ value, onChange, label }: { value: number; onChange: (deg
         strokeWidth="2.2"
         strokeLinecap="round"
       />
+      </g>
     </svg>
   )
 }
