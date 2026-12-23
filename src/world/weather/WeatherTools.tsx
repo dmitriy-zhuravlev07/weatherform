@@ -13,6 +13,9 @@ export const registerGround = (o: Object3D | null) => {
   if (o) groundPick.add(o)
 }
 
+/** Touch: how long (ms) a stroke waits for a second finger, and how far (px) a finger may slip and still count as a tap. */
+const TOUCH_WAIT = 110
+const TAP_SLOP = 12
 
 /**
  * Mouse interaction for the weather tools. Left button acts with the current tool,
@@ -133,7 +136,18 @@ export function WeatherTools() {
 
     // Touches in progress: a second finger means a camera gesture, not a tool stroke.
     const touches = new Set<number>()
+    // One finger down with a tool: held back for a moment in case a second finger joins to move the camera.
+    let waiting: { e: PointerEvent; stroke: boolean; timer: number } | null = null
+    const startWaiting = () => {
+      if (!waiting) return
+      const { e, timer } = waiting
+      clearTimeout(timer)
+      waiting = null
+      begin(e)
+    }
     const cancelTool = () => {
+      if (waiting) clearTimeout(waiting.timer)
+      waiting = null
       toolPointer = null
       if (stroke) {
         if (stroke.trail) weather.releaseTrail(stroke.trail)
@@ -148,7 +162,7 @@ export function WeatherTools() {
       touches.delete(e.pointerId)
     }
     const onToolCancel = (e: PointerEvent) => {
-      if (e.pointerId === toolPointer) cancelTool()
+      if (e.pointerId === toolPointer || (e.type === 'pointercancel' && e.pointerId === waiting?.e.pointerId)) cancelTool()
     }
     const onBlur = () => {
       touches.clear()
@@ -157,14 +171,26 @@ export function WeatherTools() {
     }
 
     const onDown = (e: PointerEvent) => {
-      const t = ui().tool
       if (e.pointerType === 'touch') {
         touches.add(e.pointerId)
         if (touches.size > 1) {
           cancelTool()
           return
         }
+        const t = ui().tool
+        if (e.button !== 0 || t === 'orbit') return
+        setRay(e)
+        // Wind, fog and moving a cloud follow the finger, so they start by themselves; the rest wait for the tap to end.
+        const stroke = t === 'wind' || t === 'fog' || (t === 'cloud' && !!pickCloud())
+        waiting = { e, stroke, timer: stroke ? window.setTimeout(startWaiting, TOUCH_WAIT) : 0 }
+        return
       }
+      begin(e)
+    }
+
+    /** Use the current tool at the pointer. */
+    const begin = (e: PointerEvent) => {
+      const t = ui().tool
       if (e.button !== 0 || t === 'orbit' || toolPointer !== null) return
       notifyManual('tool')
       setRay(e)
@@ -216,6 +242,13 @@ export function WeatherTools() {
     }
 
     const onMove = (e: PointerEvent) => {
+      if (waiting) {
+        if (e.pointerId !== waiting.e.pointerId) return
+        const moved = Math.hypot(e.clientX - waiting.e.clientX, e.clientY - waiting.e.clientY)
+        if (moved < TAP_SLOP) return
+        if (waiting.stroke) startWaiting()
+        else waiting = null
+      }
       if (toolPointer !== null && e.pointerId !== toolPointer) return
       const t = ui().tool
       setRay(e)
@@ -262,6 +295,7 @@ export function WeatherTools() {
     }
 
     const onUp = (e: PointerEvent) => {
+      if (waiting?.e.pointerId === e.pointerId) startWaiting()
       if (e.pointerId !== toolPointer || e.button !== 0) return
       toolPointer = null
       release(e)

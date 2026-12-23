@@ -19,6 +19,7 @@ import { SkyDome } from '../world/sky/SkyDome'
 import { DistantClouds } from '../world/sky/DistantClouds'
 import { CameraRig } from './CameraRig'
 import { CameraDirector } from './CameraDirector'
+import { TouchZoom } from './TouchZoom'
 import { Lights } from './Lights'
 import { DevHooks } from './DevHooks'
 import { Effects } from './Effects'
@@ -80,6 +81,7 @@ export function Scene() {
       <WeatherTools />
       <CameraRig />
       <CameraDirector />
+      <TouchZoom />
       <Effects />
       <AudioDriver />
       {import.meta.env.DEV && <DevHooks />}

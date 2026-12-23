@@ -32,7 +32,8 @@ const SHORTCUTS: [string, string][] = [
 
 const GESTURES: [string, string][] = [
   ['1 finger', 'Use the selected tool'],
-  ['2 fingers', 'Rotate and zoom'],
+  ['Swipe with 2 fingers', 'Rotate (any tool)'],
+  ['Pinch', 'Zoom'],
   ['Look tool', '1 finger rotates too'],
   ['Weather · Time · Live', 'Panels at the bottom'],
 ]

@@ -28,7 +28,7 @@ Open [localhost:5173](http://localhost:5173/).
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
-| Rotate the camera | Drag with Look selected. Right-drag with any tool. | Drag with Look selected or use two fingers with any tool. |
+| Rotate the camera | Drag with Look selected. Right-drag with any tool. | Drag with Look selected or swipe with two fingers with any tool. |
 | Zoom | Scroll | Pinch |
 | Choose a weather tool | Click the dock or press `1`–`7` | Tap the dock |
 | Reset the weather | Click Reset or press `C` | Tap Reset |
